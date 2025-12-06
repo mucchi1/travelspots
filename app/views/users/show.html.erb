@@ -1,0 +1,38 @@
+<h1><%= current_user.email %> さんのマイページ</h1>
+<hr>
+
+<div class="mypage-links">
+  <%= link_to "新規投稿する", new_travel_path, class: "btn btn-primary" %>
+  <%= link_to "トップ（投稿一覧）に戻る", travels_path, class: "btn btn-secondary" %>
+</div>
+
+<h2 class="mt-4">投稿一覧</h2>
+
+<div class="travels-container">
+  <% if @travels.present? %> 
+    <% @travels.each do |t| %>
+      <div class="travel-item">
+        
+        <% if t.image.attached? %>
+          <%= link_to travel_path(t) do %>
+            <%= image_tag t.image, size: '250x200' %>
+          <% end %>
+        <% end %>
+
+        <p>場所：<%= t.place %></p>
+        <p>内容：<%= t.content.truncate(50) %></p>
+
+        <div class="travel-actions">
+          <%= link_to "詳細へ", travel_path(t), class: "btn btn-link" %>
+          <%= link_to "編集する", edit_travel_path(t), class: "btn btn-link" %>
+          <%= button_to "削除する", travel_path(t), method: :delete, class: "btn btn-danger" %>
+        </div>
+
+      </div>
+      <hr>
+    <% end %>
+  <% else %>
+    <p>まだ投稿がありません。</p>
+    <%= link_to "最初の投稿をする", new_travel_path %>
+  <% end %>
+</div>

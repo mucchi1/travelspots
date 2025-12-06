@@ -1,0 +1,80 @@
+<%= link_to "新規投稿する", new_travel_path %>
+<div class="travels-container">
+  <h3>投稿を検索</h3>
+    <%= form_tag({controller:"travels",action:"index"}, method: :get) do %>
+      <%= text_field_tag :search %>
+      <%= submit_tag '検索する'  %>
+  <% end %>
+        
+  <% @travels.each do |t| %>
+    <div class="travel">
+      <% if t.image.attached? %>
+         <%= link_to travel_path(t) do %>
+            <%= image_tag t.image, size: '250x200'%>
+         <% end %>
+      <% end %>
+      <%= t.place %>
+      
+      <%= t.user_id %>
+      <%= t.content %>
+      <%= button_to "削除する", travel_path(t.id), method: :delete %>
+      <%= t.user.email %>
+      <%= t.created_at.strftime("%Y/%m/%d %H:%M") %>
+    </div>
+  <% end %>
+</div>
+
+<h2>Map</h2>
+<input id="address" type="textbox" value="GeekSalon">
+<input type="button" value="検索" onclick="codeAddress()">
+<div id='map'></div>
+
+<style>
+  #map {
+    height: 600px;
+    width: 600px;
+  }
+</style>
+
+<% if controller.action_name == "index" %>
+  <script>
+    let map;
+    let geocoder;
+
+    // index専用の初期化関数名に変更
+    function initMapIndex() {
+      geocoder = new google.maps.Geocoder();
+
+      map = new google.maps.Map(document.getElementById('map'), {
+        center: { lat: 40.7828, lng: -73.9653 },
+        zoom: 12,
+      });
+
+      new google.maps.Marker({
+        position: { lat: 40.7828, lng: -73.9653 },
+        map: map
+      });
+    }
+
+    function codeAddress() {
+      const inputAddress = document.getElementById('address').value;
+
+      geocoder.geocode({ address: inputAddress }, function(results, status) {
+        if (status === 'OK') {
+          map.setCenter(results[0].geometry.location);
+
+          new google.maps.Marker({
+            map: map,
+            position: results[0].geometry.location
+          });
+
+        } else {
+          alert('該当する結果がありませんでした：' + status);
+        }
+      });
+    }
+  </script>
+  
+  <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyCNSDi3yBhW2pf_0rEaiJPykRXbPyKED7I&callback=initMapIndex" async defer>
+  </script>
+<% end %>

@@ -1,0 +1,119 @@
+<turbo-frame id="map_frame" data-turbo="false">
+<h3>新規投稿</h3>
+
+
+
+<%= form_with model: @travel, local: true, multipart: true do |f| %>
+
+  <!-- 写真 -->
+  <div class="field">
+    <%= f.label :image, "写真" %>
+    <%= f.file_field :image %>
+  </div>
+
+  <!-- 内容 -->
+  <div class="field">
+    <%= f.label :content, "内容" %>
+    <%= f.text_area :content, size: 30 %>
+  </div>
+
+  <!-- 場所 -->
+  <div class="field">
+    <%= f.label :body, "場所" %>
+    <%= f.text_field :body %>
+  </div>
+
+  <!-- 緯度 -->
+  <div class="field">
+    <%= f.label :lat, "緯度" %>
+    <%= f.text_field :lat, id: "lat" %>
+  </div>
+
+  <!-- 経度 -->
+  <div class="field">
+    <%= f.label :lng, "経度" %>
+    <%= f.text_field :lng, id: "lng" %>
+  </div>
+
+  <%= f.submit "投稿する" %>
+
+<% end %>
+
+<%= link_to "一覧に戻る", travels_path %>
+
+
+<h2>Map</h2>
+
+<input id="address" type="textbox" value="GeekSalon">
+<input type="button" value="検索" onclick="codeAddress()">
+<p>マーカーをドラック＆ドロップで位置の調整ができます。<p>
+<div id='map'></div>
+
+<style>
+#map {
+  height: 600px;
+  width: 600px;
+}
+</style>
+
+<script>
+  //初期マップの設定
+  let map
+  let marker
+  function initMap(){
+    geocoder = new google.maps.Geocoder()
+
+    map = new google.maps.Map(document.getElementById('map'), {
+      center:  {lat: 35.6803997, lng:139.7690174},  //東京
+      zoom: 15,
+      
+    });
+  }
+
+  //検索後のマップ作成
+  let geocoder
+  let aft
+  function codeAddress(){
+    let inputAddress = document.getElementById('address').value;
+    geocoder.geocode( { 'address': inputAddress}, function(results, status) {
+      if (status == 'OK') {
+          //マーカーが複数できないようにする
+          if (aft == true){
+              marker.setMap(null);
+          }
+
+          //新しくマーカーを作成する
+          map.setCenter(results[0].geometry.location);
+              marker = new google.maps.Marker({
+              map: map,
+              position: results[0].geometry.location,
+              draggable: true	// ドラッグ可能にする
+          });
+
+          //二度目以降か判断
+          aft = true
+
+          //検索した時に緯度経度を入力する
+          document.getElementById('lat').value = results[0].geometry.location.lat();
+          document.getElementById('lng').value = results[0].geometry.location.lng();
+
+          // マーカーのドロップ（ドラッグ終了）時のイベント
+          google.maps.event.addListener( marker, 'dragend', function(ev){
+              // イベントの引数evの、プロパティ.latLngが緯度経度
+              document.getElementById('lat').value = ev.latLng.lat();
+              document.getElementById('lng').value = ev.latLng.lng();
+          });
+      } else {
+        alert('該当する結果がありませんでした：' + status);
+      }
+    });   
+  }
+  document.addEventListener('turbo:load', function() {
+    // ページにマップを表示する要素があり、かつGoogle Maps APIが読み込まれていれば実行
+    if (document.getElementById('map') && typeof google !== 'undefined' && typeof google.maps !== 'undefined') {
+      initMap();
+    }
+  });
+  
+</script>
+
